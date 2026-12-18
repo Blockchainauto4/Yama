@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import {
+  AppMode,
   Product,
   CategoryType,
   StoreUnit,
@@ -9,18 +10,18 @@ import {
 import {
   Search,
   QrCode,
-  Sparkles,
-  Flame,
-  Tag,
   SlidersHorizontal,
-  ChevronRight,
-  TrendingDown,
   ShoppingBag,
   Info,
   Lock,
-  UserCheck,
-  Truck,
   ExternalLink,
+  MapPin,
+  Sparkles,
+  Monitor,
+  Settings2,
+  LogOut,
+  UserCheck,
+  Flame,
 } from "lucide-react";
 import { ProductDetailCard } from "./ProductDetailCard";
 import { JobSlotsSlider } from "./JobSlotsSlider";
@@ -28,9 +29,13 @@ import { AffiliateProductShowcase } from "./AffiliateProductShowcase";
 
 interface PriceSearchProps {
   products: Product[];
+  stores: StoreUnit[];
   selectedStore: StoreUnit;
+  setSelectedStore: (store: StoreUnit) => void;
+  setMode: (mode: AppMode) => void;
   currentUser: UserProfile | null;
   onOpenAuth: () => void;
+  onLogout: () => void;
   onAddToCart: (product: Product, quantity: number) => void;
   onReportPrice: (product: Product) => void;
   onOpenScanner: () => void;
@@ -43,9 +48,13 @@ interface PriceSearchProps {
 
 export const PriceSearch: React.FC<PriceSearchProps> = ({
   products,
+  stores,
   selectedStore,
+  setSelectedStore,
+  setMode,
   currentUser,
   onOpenAuth,
+  onLogout,
   onAddToCart,
   onReportPrice,
   onOpenScanner,
@@ -55,25 +64,24 @@ export const PriceSearch: React.FC<PriceSearchProps> = ({
   vacancies = [],
   onOpenVideoPopup,
 }) => {
-
   const [selectedCategory, setSelectedCategory] = useState<CategoryType | "tudo">("tudo");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  const categories: { id: CategoryType | "tudo"; label: string; icon: string; badge?: string }[] = [
-    { id: "tudo", label: "Todos os Itens", icon: "🛒" },
-    { id: "café da manhã", label: "Café da Manhã", icon: "☕", badge: "NOVO" },
-    { id: "mercearia", label: "Mercearia", icon: "🌾" },
-    { id: "açougue", label: "Açougue & Carnes", icon: "🥩" },
-    { id: "hortifruti", label: "Hortifruti", icon: "🍎" },
-    { id: "laticínios", label: "Laticínios & Frios", icon: "🧀" },
-    { id: "padaria", label: "Padaria & Frios", icon: "🥖" },
-    { id: "bebidas", label: "Bebidas & Adega", icon: "🍷" },
-    { id: "congelados", label: "Congelados", icon: "🧊" },
-    { id: "limpeza", label: "Produtos de Limpeza", icon: "🧼" },
-    { id: "higiene", label: "Higiene & Perfumaria", icon: "🧴" },
-    { id: "bazar", label: "Bazar & Utilidades", icon: "🏠" },
-    { id: "churrasco", label: "Produtos p/ Churrasco", icon: "🔥" },
-    { id: "utensílios domésticos", label: "Utensílios Domésticos", icon: "🍳" },
+  const categories: { id: CategoryType | "tudo"; label: string }[] = [
+    { id: "tudo", label: "Todos" },
+    { id: "café da manhã", label: "Café da Manhã" },
+    { id: "mercearia", label: "Mercearia" },
+    { id: "açougue", label: "Açougue" },
+    { id: "hortifruti", label: "Hortifruti" },
+    { id: "laticínios", label: "Laticínios" },
+    { id: "padaria", label: "Padaria" },
+    { id: "bebidas", label: "Bebidas" },
+    { id: "congelados", label: "Congelados" },
+    { id: "limpeza", label: "Limpeza" },
+    { id: "higiene", label: "Higiene" },
+    { id: "bazar", label: "Bazar & Tech" },
+    { id: "churrasco", label: "Churrasco" },
+    { id: "utensílios domésticos", label: "Utensílios" },
   ];
 
   const isBreakfastItem = (p: Product) =>
@@ -113,368 +121,424 @@ export const PriceSearch: React.FC<PriceSearchProps> = ({
   }, [products, searchQuery, selectedCategory]);
 
   return (
-    <div className="space-y-6">
-      {/* Showcase Oficial do Produto Afiliado Shopee (Power Bank Solar 10 fotos) */}
+    <div className="space-y-8">
+      {/* 1. Vitrine Principal no Topo: Power Bank Solar Shopee */}
       <AffiliateProductShowcase onOpenPopup={onOpenVideoPopup} />
 
-      {/* Slides with Available Slots (JobSlotsSlider) */}
+      {/* 2. Busca de Preços e Ferramentas do Supermercado Logo Abaixo */}
+      <section
+        aria-label="Busca de preços e seleção de unidade"
+        className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden"
+      >
+        {/* Barra de Unidade, Conta e Ferramentas Secundárias */}
+        <div className="bg-slate-50/80 border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <MapPin className="w-4 h-4 text-red-600 shrink-0" />
+            <label htmlFor="store-unit-select" className="text-slate-500 font-medium hidden sm:inline">
+              Unidade:
+            </label>
+            <select
+              id="store-unit-select"
+              value={selectedStore.id}
+              onChange={(e) => {
+                const found = stores.find((s) => s.id === e.target.value);
+                if (found) setSelectedStore(found);
+              }}
+              className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 font-semibold text-slate-800 focus:outline-none focus:border-slate-400 cursor-pointer max-w-[230px] sm:max-w-xs truncate"
+            >
+              {stores.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.neighborhood.split("/")[0].trim()})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setMode("ia_assistente")}
+              className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 font-medium inline-flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-orange-600" />
+              <span>Assistente</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("totem")}
+              className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 font-medium inline-flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Monitor className="w-3.5 h-3.5 text-slate-500" />
+              <span>Totem</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("gestor")}
+              className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 font-medium inline-flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Settings2 className="w-3.5 h-3.5 text-slate-500" />
+              <span>Gestor</span>
+            </button>
+
+            <span className="h-4 w-px bg-slate-200 hidden sm:inline-block mx-1" aria-hidden="true" />
+
+            {currentUser ? (
+              <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-xl font-semibold">
+                <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="max-w-[110px] truncate">{currentUser.name}</span>
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  title="Sair da conta"
+                  aria-label="Sair da conta"
+                  className="text-emerald-700 hover:text-red-600 transition cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5 text-orange-400" />
+                <span>Clube 50% OFF</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Bloco Principal de Busca */}
+        <div className="p-6 sm:p-10 text-center">
+          <div className="max-w-2xl mx-auto space-y-5">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                Frete grátis & melhores preços · Compre online e receba
+              </p>
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 text-balance">
+                Consulte ofertas em {selectedStore.name}
+              </h2>
+              <p className="text-sm text-slate-500 max-w-lg mx-auto">
+                Pesquise por produto, marca ou código de barras para comparar preços do dia e montar sua cesta com entrega rápida.
+              </p>
+            </div>
+
+            {/* Search Inputs & Camera Scanner */}
+            <div className="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-slate-50 border border-slate-200 focus-within:border-slate-400 focus-within:bg-white transition">
+              <div className="relative flex-1">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    if (selectedProduct) setSelectedProduct(null);
+                  }}
+                  placeholder="Busque por produto ou código de barras..."
+                  className="w-full pl-11 pr-16 py-3 bg-transparent text-slate-900 placeholder-slate-400 focus:outline-none text-sm sm:text-base font-medium min-h-[44px]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] bg-slate-200/80 hover:bg-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer"
+                  >
+                    Limpar
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={onOpenScanner}
+                className="px-6 py-3 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+              >
+                <QrCode className="w-4 h-4" />
+                <span>Ler Código</span>
+              </button>
+            </div>
+
+            {/* Quick Presets */}
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600">
+              <span className="text-slate-400 font-semibold mr-1">Sugestões:</span>
+              {[
+                { label: "Power Bank Solar", code: "7899887709610" },
+                { label: "Café Pilão 500g", code: "7896006710116" },
+                { label: "Pão Francês kg", code: "7896006750099" },
+                { label: "Leite Itambé 1L", code: "7891025100010" },
+                { label: "Arroz Camil 5kg", code: "7891000100103" },
+              ].map((chip) => (
+                <button
+                  key={chip.code}
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery(chip.code);
+                    const found = products.find((p) => p.barcode === chip.code);
+                    if (found) setSelectedProduct(found);
+                  }}
+                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition cursor-pointer"
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Categorias & Grade de Produtos */}
+      <section aria-label="Catálogo de ofertas" className="space-y-5">
+        {/* Categories Filter Menu Bar */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 px-1">
+            <span className="flex items-center gap-1.5">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
+              Categorias
+            </span>
+            {selectedCategory !== "tudo" && (
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("tudo")}
+                className="text-orange-600 hover:underline font-bold cursor-pointer"
+              >
+                Ver todas
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {categories.map((cat) => {
+              const itemCount =
+                cat.id === "tudo"
+                  ? products.length
+                  : cat.id === "café da manhã"
+                  ? products.filter(isBreakfastItem).length
+                  : products.filter((p) => p.category === cat.id).length;
+
+              const isActive = selectedCategory === cat.id;
+
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 transition border cursor-pointer ${
+                    isActive
+                      ? "bg-slate-900 text-white border-slate-900"
+                      : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900"
+                  }`}
+                >
+                  <span>{cat.label}</span>
+                  <span
+                    className={`text-[11px] font-mono tabular-nums ${
+                      isActive ? "text-slate-300" : "text-slate-400"
+                    }`}
+                  >
+                    ({itemCount})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Selected Product Detail Card or List View */}
+        {selectedProduct ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <Info className="w-4 h-4 text-orange-600" /> Detalhes do produto
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(null)}
+                className="text-xs text-orange-600 hover:underline font-bold cursor-pointer"
+              >
+                Voltar para o catálogo
+              </button>
+            </div>
+            <ProductDetailCard
+              product={selectedProduct}
+              selectedStore={selectedStore}
+              currentUser={currentUser}
+              onOpenAuth={onOpenAuth}
+              onAddToCart={onAddToCart}
+              onReportPrice={onReportPrice}
+            />
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <span>
+                Mostrando <strong className="text-slate-900 font-mono tabular-nums">{filteredProducts.length}</strong>{" "}
+                itens em <strong className="text-slate-900">{selectedStore.name}</strong>
+              </span>
+              {currentUser ? (
+                <span className="text-emerald-700 font-semibold">
+                  Preços do Clube liberados (50% OFF ativo)
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenAuth}
+                  className="text-slate-900 hover:text-orange-600 font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <Lock className="w-3.5 h-3.5 text-orange-600" />
+                  <span>Liberar preços de mercado no Clube 50% OFF</span>
+                </button>
+              )}
+            </div>
+
+            {filteredProducts.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center text-slate-500 space-y-3">
+                <Search className="w-10 h-10 text-slate-300 mx-auto" />
+                <h3 className="text-base font-bold text-slate-800">Nenhum produto encontrado</h3>
+                <p className="text-xs max-w-sm mx-auto text-slate-500">
+                  Não encontramos itens para "{searchQuery}". Tente buscar por "Power Bank", "Café", "Arroz" ou pelo código de barras.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedCategory("tudo");
+                  }}
+                  className="inline-block px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition cursor-pointer"
+                >
+                  Limpar filtros
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredProducts.map((p) => {
+                  const isAffiliate = Boolean(p.affiliateUrl);
+                  const showPrice = Boolean(currentUser) || isAffiliate;
+
+                  return (
+                    <article
+                      key={p.id}
+                      onClick={() => {
+                        if (!showPrice) {
+                          onOpenAuth();
+                        } else {
+                          setSelectedProduct(p);
+                        }
+                      }}
+                      className={`bg-white border rounded-2xl p-5 transition-colors cursor-pointer group flex flex-col justify-between ${
+                        isAffiliate
+                          ? "border-orange-300 hover:border-orange-500"
+                          : "border-slate-200 hover:border-slate-400"
+                      }`}
+                    >
+                      <div>
+                        {/* Clean Metadata Line (no stacked pills) */}
+                        <div className="flex items-center justify-between gap-2 mb-3 text-[11px]">
+                          <span className="font-semibold text-slate-500 uppercase tracking-wider truncate">
+                            {p.brand} · {p.unitMeasure}
+                          </span>
+                          {p.inPromotion && (
+                            <span
+                              className={`font-bold inline-flex items-center gap-1 shrink-0 ${
+                                isAffiliate ? "text-orange-600" : "text-red-600"
+                              }`}
+                            >
+                              <Flame className="w-3 h-3 fill-current" />
+                              {p.promotionBadge || "OFERTA"}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Image & Title */}
+                        <div className="space-y-3.5 mb-4">
+                          <div className="aspect-[4/3] w-full flex items-center justify-center bg-slate-50 rounded-xl p-4 border border-slate-100">
+                            <img
+                              src={p.imageUrl}
+                              alt={p.name}
+                              referrerPolicy="no-referrer"
+                              className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                              loading="lazy"
+                            />
+                          </div>
+                          <div>
+                            <h4 className="font-bold text-sm text-slate-900 group-hover:text-orange-600 transition-colors line-clamp-2 leading-snug">
+                              {p.name}
+                            </h4>
+                            <div className="text-[11px] text-slate-400 font-mono tabular-nums mt-1">
+                              EAN {p.barcode}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Pricing Footer */}
+                      <div className="pt-3.5 border-t border-slate-100 flex items-end justify-between gap-3">
+                        {showPrice ? (
+                          <div>
+                            <div className="text-[11px] text-slate-400 line-through font-mono tabular-nums">
+                              R$ {p.price.toFixed(2).replace(".", ",")}
+                            </div>
+                            <div className="text-xl font-extrabold text-slate-900 tracking-tight font-mono tabular-nums">
+                              R$ {p.yammaPrice.toFixed(2).replace(".", ",")}
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenAuth();
+                            }}
+                            className="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2.5 min-h-[44px] rounded-xl transition w-full cursor-pointer"
+                          >
+                            <Lock className="w-3.5 h-3.5 text-orange-600" />
+                            <span>Liberar Preço</span>
+                          </button>
+                        )}
+
+                        {isAffiliate && p.affiliateUrl ? (
+                          <a
+                            href={p.affiliateUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="px-4 py-2.5 min-h-[44px] bg-orange-600 hover:bg-orange-500 text-white rounded-xl transition inline-flex items-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0"
+                            title="Comprar na Shopee"
+                          >
+                            <span>Shopee</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        ) : (
+                          currentUser && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onAddToCart(p, 1);
+                              }}
+                              className="min-w-[44px] min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition inline-flex items-center justify-center shrink-0 cursor-pointer"
+                              title="Adicionar ao carrinho"
+                              aria-label={`Adicionar ${p.name} ao carrinho`}
+                            >
+                              <ShoppingBag className="w-4 h-4" />
+                            </button>
+                          )
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* 4. Radar de Vagas Resumido (Movido para baixo do catálogo para preservar o fluxo principal) */}
       {vacancies && vacancies.length > 0 && (
         <JobSlotsSlider
           vacancies={vacancies}
           onOpenRadar={onOpenRadar}
           onOpenGroup={onOpenAuth}
         />
-      )}
-
-      {/* Search Header Banner */}
-      <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-sm relative overflow-hidden flex flex-col items-center justify-center text-center">
-        <div className="max-w-2xl relative z-10 w-full mx-auto">
-          <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 font-extrabold text-[10px] px-3.5 py-1 rounded-full uppercase tracking-wider mb-6 shadow-sm border border-emerald-200">
-            <Truck className="w-3.5 h-3.5 text-emerald-600" />
-            FRETE GRÁTIS & MELHORES PREÇOS • COMPRE ONLINE E RECEBA
-          </div>
-          
-          <h2 className="text-3xl sm:text-5xl font-black tracking-tighter text-slate-900 mb-4">
-            Frete Grátis & Melhores Preços
-          </h2>
-          
-          <p className="text-sm sm:text-base text-slate-500 font-medium mb-8 max-w-lg mx-auto">
-            Compre online no <strong>Yama Supermercado</strong> e receba com agilidade e economia! Encontre os melhores preços em carnes, hortifruti, bebidas e mercearia com entrega rápida ou consulte preços em tempo real em{" "}
-            <strong className="text-slate-900 font-bold">{selectedStore.name}</strong>.
-          </p>
-
-          {/* Search Inputs & Camera Scanner trigger */}
-          <div className="flex flex-col sm:flex-row gap-3 shadow-xl shadow-slate-200/50 rounded-2xl p-2 bg-white border border-slate-100">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-500" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  if (selectedProduct) setSelectedProduct(null);
-                }}
-                placeholder="Busque por produto ou código de barras..."
-                className="w-full pl-12 pr-4 py-4 bg-transparent text-slate-900 placeholder-slate-400 focus:outline-none text-base sm:text-lg font-medium"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-wider bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-1 rounded-md font-bold transition"
-                >
-                  Limpar
-                </button>
-              )}
-            </div>
-            <button
-              onClick={onOpenScanner}
-              className="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
-            >
-              <QrCode className="w-5 h-5" />
-              <span>CÂMERA</span>
-            </button>
-          </div>
-
-          {/* Quick Presets Barcode Chips */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600">
-            <span className="text-slate-400 font-bold flex items-center gap-1 text-[10px] uppercase tracking-wider mr-2">
-              <Tag className="w-3 h-3" /> Testar:
-            </span>
-            {[
-              { label: "🔋 Power Bank Solar", code: "7899887709610" },
-              { label: "☕ Café Pilão 500g", code: "7896006710116" },
-              { label: "🥖 Pão Francês kg", code: "7896006750099" },
-              { label: "🥛 Leite Itambé 1L", code: "7891025100010" },
-              { label: "Arroz Camil 5kg", code: "7891000100103" },
-            ].map((chip) => (
-              <button
-                key={chip.code}
-                onClick={() => {
-                  setSearchQuery(chip.code);
-                  const found = products.find((p) => p.barcode === chip.code);
-                  if (found) setSelectedProduct(found);
-                }}
-                className="bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2.5 py-1 rounded-lg whitespace-nowrap text-slate-700 font-medium transition"
-              >
-                {chip.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Categories Filter Menu Bar */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between text-xs font-bold text-slate-700 px-1">
-          <span className="flex items-center gap-1.5 uppercase tracking-wider text-[11px] text-slate-500">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
-            Explorar Categorias
-          </span>
-          {selectedCategory !== "tudo" && (
-            <button
-              onClick={() => setSelectedCategory("tudo")}
-              className="text-blue-600 hover:underline text-[11px] font-extrabold"
-            >
-              Ver Tudo
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-          {categories.map((cat) => {
-            const itemCount =
-              cat.id === "tudo"
-                ? products.length
-                : cat.id === "café da manhã"
-                ? products.filter(isBreakfastItem).length
-                : products.filter((p) => p.category === cat.id).length;
-
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2.5 rounded-2xl text-xs font-semibold whitespace-nowrap flex items-center gap-2 transition-all border ${
-                  selectedCategory === cat.id
-                    ? "bg-slate-900 text-white border-slate-900 shadow-md shadow-slate-300"
-                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900 shadow-sm"
-                }`}
-              >
-                <span>{cat.icon}</span>
-                <span>{cat.label}</span>
-                {cat.badge && (
-                  <span
-                    className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-md ${
-                      selectedCategory === cat.id
-                        ? "bg-amber-400 text-slate-950"
-                        : "bg-amber-100 text-amber-800 border border-amber-300"
-                    }`}
-                  >
-                    {cat.badge}
-                  </span>
-                )}
-                <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
-                    selectedCategory === cat.id
-                      ? "bg-white/20 text-white"
-                      : "bg-slate-100 text-slate-500"
-                  }`}
-                >
-                  {itemCount}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Café da Manhã Dedicated Spotlight Header */}
-        {selectedCategory === "café da manhã" && (
-          <div className="bg-gradient-to-r from-amber-600 via-orange-500 to-amber-700 rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-scaleUp">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-3xl shadow-inner shrink-0">
-                ☕
-              </div>
-              <div>
-                <div className="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
-                  <span>PRIMEIRA REFEIÇÃO DO DIA</span>
-                </div>
-                <h3 className="text-lg sm:text-xl font-black tracking-tight leading-tight">
-                  Especial Café da Manhã & Matinais
-                </h3>
-                <p className="text-xs sm:text-sm text-amber-100 font-medium mt-0.5">
-                  Pães quentinhos saindo do forno, cafés selecionados, frios, laticínios, margarinas e achocolatados com preço especial.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-xs font-black bg-white/20 px-3.5 py-2 rounded-xl backdrop-blur-xs border border-white/20">
-                {products.filter(isBreakfastItem).length} ofertas matinais
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Selected Product Detail Card or List View */}
-      {selectedProduct ? (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-              <Info className="w-4 h-4 text-red-600" /> Detalhes do Item Selecionado
-            </h3>
-            <button
-              onClick={() => setSelectedProduct(null)}
-              className="text-xs text-red-600 hover:underline font-bold"
-            >
-              Voltar para lista de produtos
-            </button>
-          </div>
-          <ProductDetailCard
-            product={selectedProduct}
-            selectedStore={selectedStore}
-            currentUser={currentUser}
-            onOpenAuth={onOpenAuth}
-            onAddToCart={onAddToCart}
-            onReportPrice={onReportPrice}
-          />
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-            <span>
-              Exibindo <strong className="text-slate-800">{filteredProducts.length}</strong> itens cadastrados em{" "}
-              <strong className="text-slate-800">{selectedStore.name}</strong>
-            </span>
-            {currentUser ? (
-              <span className="text-emerald-700 font-bold flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                Preços liberados + Membro Vagas CLT 50% OFF
-              </span>
-            ) : (
-              <button
-                onClick={onOpenAuth}
-                className="text-emerald-900 font-extrabold flex items-center gap-1.5 bg-emerald-100 hover:bg-emerald-200 px-3 py-1 rounded-full border border-emerald-300 transition text-xs cursor-pointer"
-              >
-                <Lock className="w-3.5 h-3.5 text-emerald-700" />
-                Grupo Vagas CLT p/ ver preços e 50% OFF
-              </button>
-            )}
-          </div>
-
-          {filteredProducts.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center text-slate-500 space-y-3 shadow-sm">
-              <Search className="w-12 h-12 text-slate-300 mx-auto" />
-              <h3 className="text-lg font-bold text-slate-800">Nenhum produto encontrado</h3>
-              <p className="text-xs max-w-sm mx-auto text-slate-500">
-                Não encontramos nenhum item para a busca "{searchQuery}". Tente buscar por outros nomes como "Arroz", "Carne", "Cerveja" ou digite o código de barras.
-              </p>
-              <button
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("tudo");
-                }}
-                className="inline-block px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition shadow-md shadow-red-100"
-              >
-                Limpar Filtros
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredProducts.map((p) => {
-                const isAffiliate = Boolean(p.affiliateUrl);
-                const showPrice = Boolean(currentUser) || isAffiliate;
-
-                return (
-                  <div
-                    key={p.id}
-                    onClick={() => {
-                      if (!showPrice) {
-                        onOpenAuth();
-                      } else {
-                        setSelectedProduct(p);
-                      }
-                    }}
-                    className={`bg-white border rounded-3xl p-5 transition-all duration-200 shadow-sm hover:shadow-xl hover:-translate-y-1 cursor-pointer group flex flex-col justify-between ${
-                      isAffiliate
-                        ? "border-orange-300 hover:border-orange-500 ring-1 ring-orange-100"
-                        : "border-slate-200 hover:border-blue-400"
-                    }`}
-                  >
-                    <div>
-                      {/* Brand & Promotion Metadata */}
-                      <div className="flex items-center justify-between gap-2 mb-3 text-[11px]">
-                        <span className={`font-bold uppercase tracking-wider ${isAffiliate ? "text-orange-700" : "text-blue-700"}`}>
-                          {p.brand}
-                        </span>
-                        {p.inPromotion && (
-                          <span className={`font-extrabold flex items-center gap-1 ${isAffiliate ? "text-orange-600" : "text-orange-700"}`}>
-                            <Flame className="w-3 h-3 fill-current" />
-                            {p.promotionBadge || "OFERTA"}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Image & Title */}
-                      <div className="flex flex-col gap-3 mb-4">
-                        <div className="flex items-center justify-center bg-slate-50 rounded-2xl p-4 border border-slate-100 group-hover:bg-blue-50/40 transition-colors">
-                          <img
-                            src={p.imageUrl}
-                            alt={p.name}
-                            referrerPolicy="no-referrer"
-                            className="w-24 h-24 object-contain group-hover:scale-105 transition-transform"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-bold text-[13px] text-slate-800 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
-                            {p.name}
-                          </h4>
-                          <div className="text-[11px] text-slate-500 mt-1">
-                            {p.unitMeasure}
-                          </div>
-                          <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                            SKU: {p.barcode}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Pricing footer or Login Lock */}
-                    <div className="pt-4 border-t border-slate-100 flex items-end justify-between gap-2">
-                      {showPrice ? (
-                        <div>
-                          <div className="text-[11px] text-slate-400 line-through font-mono tabular-nums">
-                            R$ {p.price.toFixed(2).replace(".", ",")}
-                          </div>
-                          <div className="text-xl font-black text-slate-900 tracking-tighter font-mono tabular-nums">
-                            R$ {p.yammaPrice.toFixed(2).replace(".", ",")}
-                          </div>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenAuth();
-                          }}
-                          className="flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-2 rounded-xl transition w-full justify-center"
-                        >
-                          <Lock className="w-4 h-4" />
-                          <span>Ouvir e Liberar Preço</span>
-                        </button>
-                      )}
-
-                      {isAffiliate && p.affiliateUrl ? (
-                        <a
-                          href={p.affiliateUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="px-3.5 py-2.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl transition shadow-md flex items-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0"
-                          title="Comprar na Shopee"
-                        >
-                          <span>Shopee</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      ) : (
-                        currentUser && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onAddToCart(p, 1);
-                            }}
-                            className="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition shadow-md shadow-blue-200 flex items-center justify-center active:scale-95"
-                            title="Adicionar ao carrinho"
-                          >
-                            <ShoppingBag className="w-4 h-4" />
-                          </button>
-                        )
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-
-            </div>
-          )}
-        </div>
       )}
     </div>
   );

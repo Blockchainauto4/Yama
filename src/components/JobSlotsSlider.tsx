@@ -11,7 +11,6 @@ import {
   Check,
   Navigation,
   ExternalLink,
-  Sparkles,
   ShieldCheck,
 } from "lucide-react";
 import { safeCopyText } from "../utils/clipboard";
@@ -52,63 +51,60 @@ export const JobSlotsSlider: React.FC<JobSlotsSliderProps> = ({
     e.stopPropagation();
     const textToCopy =
       job.rawWhatsAppText ||
-      `🚨 *${job.title}*\n${job.urgencyLevel}\n\n📍 ${job.address}\n*${job.landmark}*\n\n💵 ${job.pay}\n⏰ ${job.workingHours}\n\n👤 Contato: ${job.contactName} (${job.contactRole})\n📱 WhatsApp: ${job.contactPhone}`;
+      `${job.title}\n${job.urgencyLevel}\n\nLocal: ${job.address} (${job.landmark})\nPagamento: ${job.pay}\nHorário: ${job.workingHours}\n\nContato: ${job.contactName} (${job.contactRole})\nWhatsApp: ${job.contactPhone}`;
 
     await safeCopyText(textToCopy);
     setCopiedId(job.id);
     setTimeout(() => setCopiedId(null), 2200);
   };
 
-  const handleWhatsAppCandidate = (job: JobVacancy, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const getWhatsAppHref = (job: JobVacancy) => {
     const cleanPhone = job.contactPhone.replace(/\D/g, "");
     const formattedPhone = cleanPhone.startsWith("55") ? cleanPhone : `55${cleanPhone}`;
     const text = encodeURIComponent(
-      `Olá ${job.contactName}! Vi a vaga de *${job.title}* (${job.landmark || job.region}) no Radar Yammá e quero me candidatar agora.`
+      `Olá ${job.contactName}! Vi a vaga de ${job.title} (${job.landmark || job.region}) no Radar Yammá e quero me candidatar agora.`
     );
-    window.open(`https://wa.me/${formattedPhone}?text=${text}`, "_blank");
+    return `https://wa.me/${formattedPhone}?text=${text}`;
   };
 
   return (
-    <section className="w-full bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-4">
-      {/* Small Clean Title Header & Navigation Controls */}
+    <section className="w-full bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+      {/* Header */}
       <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-3.5">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 bg-red-50 text-red-600 text-[10px] font-black uppercase px-2 py-0.5 rounded-md border border-red-200/70">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping inline-block" />
-              Radar ao Vivo
-            </span>
-            <span className="text-[11px] font-bold text-slate-400">
-              • {vacancies.length} slots abertos hoje
-            </span>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+            <span className="text-red-600 font-bold uppercase tracking-wider">Radar de Vagas</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">{vacancies.length} vagas abertas</span>
           </div>
-          
-          <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight flex items-center gap-1.5">
+
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Briefcase className="w-4 h-4 text-emerald-600 shrink-0" />
-            Vagas e Diárias Disponíveis na Região
+            <span>Oportunidades e Diárias na Região</span>
           </h3>
         </div>
 
-        {/* Action Controls and Arrows */}
+        {/* Navigation Controls */}
         <div className="flex items-center gap-2">
           {onOpenRadar && (
             <button
+              type="button"
               onClick={onOpenRadar}
-              className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200/80 transition hidden sm:inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-2 rounded-xl border border-emerald-200 transition hidden sm:inline-flex items-center gap-1 cursor-pointer"
             >
-              <span>Ver Radar Completo</span>
+              <span>Ver Todas</span>
               <ExternalLink className="w-3 h-3" />
             </button>
           )}
 
-          <div className="flex items-center gap-1 pl-1">
+          <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={() => handleScroll("left")}
               disabled={!canScrollLeft}
-              className={`p-2 rounded-xl border transition cursor-pointer ${
+              className={`min-w-[40px] min-h-[40px] rounded-xl border transition inline-flex items-center justify-center cursor-pointer ${
                 canScrollLeft
-                  ? "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200 shadow-xs"
+                  ? "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200"
                   : "bg-slate-50 text-slate-300 border-slate-100 cursor-not-allowed opacity-50"
               }`}
               aria-label="Slide anterior"
@@ -116,11 +112,12 @@ export const JobSlotsSlider: React.FC<JobSlotsSliderProps> = ({
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => handleScroll("right")}
               disabled={!canScrollRight}
-              className={`p-2 rounded-xl border transition cursor-pointer ${
+              className={`min-w-[40px] min-h-[40px] rounded-xl border transition inline-flex items-center justify-center cursor-pointer ${
                 canScrollRight
-                  ? "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200 shadow-xs"
+                  ? "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200"
                   : "bg-slate-50 text-slate-300 border-slate-100 cursor-not-allowed opacity-50"
               }`}
               aria-label="Próximo slide"
@@ -131,50 +128,44 @@ export const JobSlotsSlider: React.FC<JobSlotsSliderProps> = ({
         </div>
       </div>
 
-      {/* Horizontal Slides of Available Slots */}
+      {/* Horizontal Slides */}
       <div
         ref={scrollContainerRef}
         onScroll={checkScrollability}
-        className="flex items-stretch gap-3.5 overflow-x-auto scroll-smooth pb-2 pt-1 scrollbar-none snap-x snap-mandatory"
+        className="flex items-stretch gap-3.5 overflow-x-auto scroll-smooth pb-1 scrollbar-none snap-x snap-mandatory"
       >
         {vacancies.map((job) => {
           const isUrgent = job.category === "urgente_agora" || job.urgencyLevel.includes("AGORA");
           return (
             <div
               key={job.id}
-              className={`snap-start shrink-0 w-[290px] sm:w-[320px] rounded-2xl border transition-all duration-200 bg-slate-50/70 hover:bg-white hover:shadow-md flex flex-col justify-between p-4 relative overflow-hidden group ${
+              className={`snap-start shrink-0 w-[285px] sm:w-[310px] rounded-2xl border transition bg-slate-50/70 hover:bg-white flex flex-col justify-between p-4 ${
                 isUrgent
                   ? "border-red-200 hover:border-red-300"
-                  : "border-slate-200/80 hover:border-emerald-300"
+                  : "border-slate-200 hover:border-emerald-300"
               }`}
             >
-              {/* Slide Header: Slot & Urgency Badge */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-1.5 text-[10px]">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
                   <span
-                    className={`font-black uppercase px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                      isUrgent
-                        ? "bg-red-600 text-white shadow-xs"
-                        : "bg-emerald-600 text-white"
+                    className={`font-bold uppercase tracking-wider ${
+                      isUrgent ? "text-red-600" : "text-emerald-700"
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
                     {job.quantity}
                   </span>
-                  <span className="text-slate-400 font-semibold">{job.postedAt}</span>
+                  <span className="text-slate-400 font-medium">{job.postedAt}</span>
                 </div>
 
-                {/* Job Title & Pay */}
                 <div>
-                  <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight group-hover:text-emerald-700 transition">
+                  <h4 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">
                     {job.title}
                   </h4>
-                  <div className="text-xs font-black text-emerald-700 mt-1 bg-emerald-100/60 text-emerald-900 px-2 py-0.5 rounded-md inline-block">
-                    💵 {job.pay}
+                  <div className="text-xs font-bold text-emerald-700 mt-1 font-mono tabular-nums">
+                    {job.pay}
                   </div>
                 </div>
 
-                {/* Location & Time Info */}
                 <div className="space-y-1 text-[11px] text-slate-600 pt-1">
                   <div className="flex items-start gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
@@ -189,20 +180,23 @@ export const JobSlotsSlider: React.FC<JobSlotsSliderProps> = ({
                 </div>
               </div>
 
-              {/* Recruiter and WhatsApp Apply Footer */}
-              <div className="mt-3.5 pt-3 border-t border-slate-200/70 flex items-center gap-2">
-                <button
-                  onClick={(e) => handleWhatsAppCandidate(job, e)}
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] py-2 px-2.5 rounded-xl transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95"
+              <div className="mt-4 pt-3 border-t border-slate-200/70 flex items-center gap-2">
+                <a
+                  href={getWhatsAppHref(job)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs min-h-[40px] px-3 rounded-xl transition flex items-center justify-center gap-1.5"
                 >
                   <MessageCircle className="w-3.5 h-3.5 fill-current" />
                   <span>Candidatar</span>
-                </button>
+                </a>
 
                 <button
+                  type="button"
                   onClick={(e) => handleCopyJob(job, e)}
-                  className="p-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-[11px] font-bold transition cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl transition inline-flex items-center justify-center cursor-pointer"
                   title="Copiar dados da vaga"
+                  aria-label="Copiar dados da vaga"
                 >
                   {copiedId === job.id ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -211,39 +205,38 @@ export const JobSlotsSlider: React.FC<JobSlotsSliderProps> = ({
                   )}
                 </button>
 
-                <button
-                  onClick={() =>
-                    window.open(
-                      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        job.address
-                      )}`,
-                      "_blank"
-                    )
-                  }
-                  className="p-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-[11px] font-bold transition cursor-pointer"
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    job.address
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-w-[40px] min-h-[40px] bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl transition inline-flex items-center justify-center"
                   title="Abrir no Google Maps"
+                  aria-label="Abrir endereço no Google Maps"
                 >
                   <Navigation className="w-3.5 h-3.5 text-slate-500" />
-                </button>
+                </a>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Small Clean Footer Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px] text-slate-500">
+      {/* Footer Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
         <div className="flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Vagas verificadas • Contato direto com o RH</span>
+          <span>Vagas verificadas · Contato direto com o RH</span>
         </div>
 
         {onOpenGroup && (
           <button
+            type="button"
             onClick={onOpenGroup}
-            className="text-emerald-700 hover:text-emerald-800 font-bold hover:underline transition flex items-center gap-1 cursor-pointer"
+            className="text-emerald-700 hover:text-emerald-800 font-bold hover:underline transition inline-flex items-center gap-1 cursor-pointer"
           >
-            <span>Entrar no Grupo Oficial de Vagas WhatsApp</span>
+            <span>Entrar no Grupo de Vagas</span>
             <ExternalLink className="w-3 h-3" />
           </button>
         )}

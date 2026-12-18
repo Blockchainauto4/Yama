@@ -30,7 +30,7 @@ import { LiveJobRadarView } from "./components/LiveJobRadarView";
 import { VideoPopupModal } from "./components/VideoPopupModal";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
 import { CookiePolicyModal } from "./components/CookiePolicyModal";
-import { Bell, Flame, RefreshCw, Sparkles, CheckCircle2, Play, Shield } from "lucide-react";
+import { Bell, Play, Shield } from "lucide-react";
 
 export default function App() {
   const [currentMode, setMode] = useState<AppMode>("consulta");
@@ -59,6 +59,7 @@ export default function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isVideoPopupOpen, setIsVideoPopupOpen] = useState(false);
   const [isCookiePolicyModalOpen, setIsCookiePolicyModalOpen] = useState(false);
+  const [isCookieBannerVisible, setIsCookieBannerVisible] = useState(false);
 
   // Exibe o anúncio apenas depois que a pessoa ficou pelo menos 10 segundos na página
   useEffect(() => {
@@ -298,9 +299,9 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased flex flex-col selection:bg-red-600 selection:text-white">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 border-2 border-red-500 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-slideUp">
-          <Bell className="w-5 h-5 text-red-400 animate-bounce" />
-          <span className="text-xs font-bold">{toastMessage}</span>
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 animate-slideUp">
+          <Bell className="w-4 h-4 text-orange-400 shrink-0" />
+          <span className="text-xs font-semibold">{toastMessage}</span>
         </div>
       )}
 
@@ -330,9 +331,13 @@ export default function App() {
         {currentMode === "consulta" && (
           <PriceSearch
             products={products}
+            stores={stores}
             selectedStore={selectedStore}
+            setSelectedStore={setSelectedStore}
+            setMode={setMode}
             currentUser={currentUser}
             onOpenAuth={() => setIsAuthModalOpen(true)}
+            onLogout={handleUserLogout}
             onAddToCart={handleAddToCart}
             onReportPrice={(p) => setReportProduct(p)}
             onOpenScanner={() => setIsScannerOpen(true)}
@@ -438,26 +443,18 @@ export default function App() {
         onSubmitReport={handleSubmitReport}
       />
 
-      {/* Floating buttons when popup is closed */}
-      {!isVideoPopupOpen && (
-        <div className="fixed bottom-6 left-6 z-40 flex flex-wrap items-center gap-2">
+      {/* Single subtle floating trigger when popup & cookie banner are closed */}
+      {!isVideoPopupOpen && !isCookieBannerVisible && (
+        <div className="fixed bottom-5 left-5 z-40 hidden sm:block">
           <button
+            type="button"
             onClick={() => setIsVideoPopupOpen(true)}
-            className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-3 rounded-2xl shadow-xl shadow-black/30 border border-slate-700 flex items-center gap-2 transition hover:scale-[1.02] cursor-pointer"
-            title="Ver Galeria Power Bank Solar"
+            className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-3 rounded-2xl shadow-xl border border-slate-700 inline-flex items-center gap-2 transition cursor-pointer"
+            title="Ver Oferta Power Bank Solar Shopee"
           >
             <Play className="w-3.5 h-3.5 fill-current text-orange-400" />
-            <span>Ver Power Bank Solar</span>
+            <span>Oferta Power Bank Shopee</span>
           </button>
-          <a
-            href="https://s.shopee.com.br/2Vu9aySfLu"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-xs px-4 py-3 rounded-2xl shadow-xl shadow-orange-950/30 border border-orange-400/50 flex items-center gap-1.5 transition hover:scale-[1.02] cursor-pointer"
-            title="Comprar Power Bank Solar na Shopee"
-          >
-            <span>Oferta Shopee · 50% OFF</span>
-          </a>
         </div>
       )}
 
@@ -473,6 +470,7 @@ export default function App() {
       {/* Banner de Políticas e Consentimento de Cookies (LGPD) */}
       <CookieConsentBanner
         onOpenPolicyModal={() => setIsCookiePolicyModalOpen(true)}
+        onVisibilityChange={setIsCookieBannerVisible}
       />
 
       {/* Modal de Políticas de Cookies e Redirecionamento LGPD */}
@@ -481,30 +479,20 @@ export default function App() {
         onClose={() => setIsCookiePolicyModalOpen(false)}
       />
 
-      {/* App Footer */}
-      <footer className="bg-slate-800 text-slate-400 py-4 px-6 text-xs font-medium shrink-0 border-t border-slate-700">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px]">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 font-bold text-white">
-              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-              SINCRONIA EM TEMPO REAL ATIVA
-            </span>
-            <span className="hidden sm:inline text-slate-600">|</span>
-            <span className="text-slate-300">Unidade: {selectedStore.name} ({selectedStore.address})</span>
-          </div>
-          <div className="flex items-center gap-4 uppercase tracking-widest text-[10px]">
-            <button
-              onClick={() => setIsCookiePolicyModalOpen(true)}
-              className="text-slate-400 hover:text-emerald-400 underline transition cursor-pointer flex items-center gap-1 normal-case tracking-normal"
-            >
-              <Shield className="w-3 h-3 text-emerald-400" />
-              <span>Privacidade & Cookies LGPD</span>
-            </button>
-            <span className="h-3 w-[1px] bg-slate-600"></span>
-            <span>YAMMÁ V. 2.4.0</span>
-            <span className="h-3 w-[1px] bg-slate-600"></span>
-            <span>Suporte: Ramal 204</span>
-          </div>
+      {/* Clean Bottom Bar */}
+      <footer className="bg-slate-900 text-slate-400 py-4 px-6 text-xs shrink-0 border-t border-slate-800">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span className="text-slate-300 text-center sm:text-left">
+            Unidade ativa: <strong className="text-white">{selectedStore.name}</strong> · {selectedStore.address}
+          </span>
+          <button
+            type="button"
+            onClick={() => setIsCookiePolicyModalOpen(true)}
+            className="text-slate-300 hover:text-white underline underline-offset-4 transition cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <Shield className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Privacidade & Cookies LGPD</span>
+          </button>
         </div>
       </footer>
     </div>
