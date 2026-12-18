@@ -339,7 +339,6 @@ export default function App() {
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
             onOpenRadar={() => setMode("radar_vagas")}
-            onOpenDeliveryTracker={() => setMode("rastreio")}
             vacancies={vacancies}
             onOpenVideoPopup={() => setIsVideoPopupOpen(true)}
           />
@@ -444,30 +443,30 @@ export default function App() {
         <div className="fixed bottom-6 left-6 z-40 flex flex-wrap items-center gap-2">
           <button
             onClick={() => setIsVideoPopupOpen(true)}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-4 py-3 rounded-2xl shadow-xl shadow-black/40 border border-white/20 flex items-center gap-2 transition transform hover:scale-105 cursor-pointer"
-            title="Abrir Slide de Comprovantes"
+            className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-3 rounded-2xl shadow-xl shadow-black/30 border border-slate-700 flex items-center gap-2 transition hover:scale-[1.02] cursor-pointer"
+            title="Ver Galeria Power Bank Solar"
           >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            <span>📸 Slide Comprovantes</span>
+            <Play className="w-3.5 h-3.5 fill-current text-orange-400" />
+            <span>Ver Power Bank Solar</span>
           </button>
           <a
-            href="https://ai.hub.xyz/r/8G5GNCTF"
+            href="https://s.shopee.com.br/2Vu9aySfLu"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-slate-900 hover:bg-slate-800 text-emerald-400 font-extrabold text-xs px-4 py-3 rounded-2xl shadow-xl shadow-black/40 border border-emerald-500/40 flex items-center gap-1.5 transition transform hover:scale-105 cursor-pointer"
-            title="Baixar Aplicativo Hub Renda Extra"
+            className="bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-xs px-4 py-3 rounded-2xl shadow-xl shadow-orange-950/30 border border-orange-400/50 flex items-center gap-1.5 transition hover:scale-[1.02] cursor-pointer"
+            title="Comprar Power Bank Solar na Shopee"
           >
-            <span>📲 Baixar App</span>
+            <span>Oferta Shopee · 50% OFF</span>
           </a>
         </div>
       )}
 
-      {/* Video Popup: apenas o vídeo/slide, play/pause, áudio, botão após 15s e redirect automático */}
+      {/* Popup de Oferta Estratégica Shopee após 10s */}
       <VideoPopupModal
         isOpen={isVideoPopupOpen}
         onClose={() => setIsVideoPopupOpen(false)}
-        delaySeconds={15}
-        programUrl="https://ai.hub.xyz/r/8G5GNCTF"
+        delaySeconds={8}
+        programUrl="https://s.shopee.com.br/2Vu9aySfLu"
         onOpenPolicyModal={() => setIsCookiePolicyModalOpen(true)}
       />
 

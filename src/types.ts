@@ -30,6 +30,9 @@ export interface Product {
   promotionBadge?: string;
   description: string;
   isPopular?: boolean;
+  affiliateUrl?: string;
+  galleryImages?: string[];
+  affiliateNote?: string;
 }
 
 export interface StoreUnit {

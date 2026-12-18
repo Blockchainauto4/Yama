@@ -1,5 +1,6 @@
 import { Product, StoreUnit, DelivererProfile, ActiveDeliveryOrder } from "../types";
 import { TABLOID_PRODUCTS } from "./tabloidOffers";
+import { AFFILIATE_POWERBANK_PRODUCT } from "./affiliateProduct";
 
 export const STORES_DATA: StoreUnit[] = [
   {
@@ -50,6 +51,7 @@ export const STORES_DATA: StoreUnit[] = [
 ];
 
 export const INITIAL_PRODUCTS: Product[] = [
+  AFFILIATE_POWERBANK_PRODUCT,
   // --- CATEGORIA: CAFÉ DA MANHÃ ---
   {
     id: "prod-cafe-1",

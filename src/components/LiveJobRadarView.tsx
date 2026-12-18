@@ -25,6 +25,7 @@ import {
   Navigation,
 } from "lucide-react";
 import { JobSlotsSlider } from "./JobSlotsSlider";
+import { AffiliateInlineBanner } from "./AffiliateProductShowcase";
 import { safeCopyText } from "../utils/clipboard";
 
 interface LiveJobRadarViewProps {
@@ -686,6 +687,8 @@ export const LiveJobRadarView: React.FC<LiveJobRadarViewProps> = ({
           </div>
         </div>
       )}
+
+      <AffiliateInlineBanner context="radar" />
     </div>
   );
 };

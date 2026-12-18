@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { CartItem, Product, StoreUnit, UserProfile } from "../types";
 import { WhatsAppCheckoutModal } from "./WhatsAppCheckoutModal";
+import { AffiliateInlineBanner } from "./AffiliateProductShowcase";
 import {
   ShoppingBag,
   Trash2,
@@ -175,12 +176,15 @@ export const CartManager: React.FC<CartManagerProps> = ({
       </div>
 
       {cart.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center text-slate-500 space-y-4 shadow-sm">
-          <ShoppingBag className="w-16 h-16 text-slate-300 mx-auto" />
-          <h3 className="text-lg font-bold text-slate-800">Seu carrinho está vazio</h3>
-          <p className="text-xs max-w-xs mx-auto text-slate-500">
-            Utilize a consulta de preços para adicionar itens e calcular seu desconto com o Yammá!
-          </p>
+        <div className="space-y-6">
+          <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center text-slate-500 space-y-4 shadow-sm">
+            <ShoppingBag className="w-16 h-16 text-slate-300 mx-auto" />
+            <h3 className="text-lg font-bold text-slate-800">Seu carrinho está vazio</h3>
+            <p className="text-xs max-w-xs mx-auto text-slate-500">
+              Utilize a consulta de preços para adicionar itens e calcular seu desconto com o Yammá!
+            </p>
+          </div>
+          <AffiliateInlineBanner context="cart" />
         </div>
       ) : (
         <div className="space-y-6">
@@ -511,6 +515,8 @@ export const CartManager: React.FC<CartManagerProps> = ({
               </div>
             </div>
           </div>
+
+          <AffiliateInlineBanner context="cart" />
         </div>
       )}
 

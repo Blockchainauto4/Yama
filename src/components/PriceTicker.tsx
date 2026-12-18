@@ -93,20 +93,30 @@ export const PriceTicker: React.FC<PriceTickerProps> = ({
               const discountPercent = Math.round(
                 ((p.price - p.yammaPrice) / p.price) * 100
               );
+              const isAffiliate = Boolean(p.affiliateUrl);
+              const showPrice = Boolean(currentUser) || isAffiliate;
 
               return (
                 <div
                   key={`${p.id}-${index}`}
-                  className="inline-flex items-center gap-3 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 px-3 py-1.5 rounded-xl transition duration-200 cursor-pointer text-xs"
+                  className={`inline-flex items-center gap-3 px-3 py-1.5 rounded-xl transition duration-200 cursor-pointer text-xs border ${
+                    isAffiliate
+                      ? "bg-orange-950/60 hover:bg-orange-900/70 border-orange-500/50"
+                      : "bg-slate-950/80 hover:bg-slate-800 border-slate-800 hover:border-slate-700"
+                  }`}
                   onClick={() => {
-                    if (!currentUser) {
+                    if (p.affiliateUrl) {
+                      window.open(p.affiliateUrl, "_blank", "noopener,noreferrer");
+                    } else if (!currentUser) {
                       onOpenAuth();
                     } else if (onAddToCart) {
                       onAddToCart(p);
                     }
                   }}
                   title={
-                    currentUser
+                    isAffiliate
+                      ? "Abrir oferta oficial na Shopee"
+                      : currentUser
                       ? `Clique para adicionar ${p.name} ao carrinho`
                       : "Faça login para ver o preço e comprar"
                   }
@@ -115,12 +125,13 @@ export const PriceTicker: React.FC<PriceTickerProps> = ({
                   <img
                     src={p.imageUrl}
                     alt={p.name}
+                    referrerPolicy="no-referrer"
                     className="w-7 h-7 object-contain bg-white rounded-lg p-0.5 shrink-0"
                   />
 
                   {/* Product Details */}
                   <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-slate-200 hover:text-white max-w-[140px] truncate">
+                    <span className="font-extrabold text-slate-200 hover:text-white max-w-[160px] truncate">
                       {p.name}
                     </span>
                     <span className="text-[10px] text-slate-400 font-mono">
@@ -129,13 +140,13 @@ export const PriceTicker: React.FC<PriceTickerProps> = ({
                   </div>
 
                   {/* Prices & Discount Indicator or Login Lock */}
-                  {currentUser ? (
+                  {showPrice ? (
                     <div className="flex items-center gap-1.5 border-l border-slate-800 pl-2">
-                      <span className="text-[10px] text-slate-400 line-through font-mono">
+                      <span className="text-[10px] text-slate-400 line-through font-mono tabular-nums">
                         R$ {p.price.toFixed(2).replace(".", ",")}
                       </span>
 
-                      <span className="font-black text-amber-300 text-xs font-mono">
+                      <span className="font-black text-amber-300 text-xs font-mono tabular-nums">
                         R$ {p.yammaPrice.toFixed(2).replace(".", ",")}
                       </span>
 
@@ -159,22 +170,28 @@ export const PriceTicker: React.FC<PriceTickerProps> = ({
                     </button>
                   )}
 
-                  {/* Add to Cart Quick Trigger */}
-                  {onAddToCart && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (!currentUser) {
-                          onOpenAuth();
-                        } else {
-                          onAddToCart(p);
-                        }
-                      }}
-                      className="ml-1 p-1 bg-red-600 hover:bg-red-500 text-white rounded-lg transition shrink-0"
-                      title={currentUser ? "Adicionar ao Carrinho" : "Faça Login"}
-                    >
-                      {currentUser ? <Plus className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
-                    </button>
+                  {/* Add to Cart or Shopee Quick Trigger */}
+                  {isAffiliate && p.affiliateUrl ? (
+                    <span className="ml-1 px-2 py-0.5 bg-orange-600 text-white font-bold text-[10px] rounded-md shrink-0">
+                      Shopee
+                    </span>
+                  ) : (
+                    onAddToCart && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!currentUser) {
+                            onOpenAuth();
+                          } else {
+                            onAddToCart(p);
+                          }
+                        }}
+                        className="ml-1 p-1 bg-red-600 hover:bg-red-500 text-white rounded-lg transition shrink-0"
+                        title={currentUser ? "Adicionar ao Carrinho" : "Faça Login"}
+                      >
+                        {currentUser ? <Plus className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                      </button>
+                    )
                   )}
                 </div>
               );

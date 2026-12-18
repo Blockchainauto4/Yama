@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Product,
   StoreUnit,
@@ -10,12 +10,10 @@ import {
   Flame,
   CheckCircle2,
   AlertTriangle,
-  BadgeCheck,
-  Tag,
-  Share2,
-  TrendingDown,
   Lock,
   Sparkles,
+  ExternalLink,
+  ShieldCheck,
 } from "lucide-react";
 
 interface ProductDetailCardProps {
@@ -35,14 +33,22 @@ export const ProductDetailCard: React.FC<ProductDetailCardProps> = ({
   onAddToCart,
   onReportPrice,
 }) => {
-  const [quantity, setQuantity] = React.useState(1);
-  const [addedNotice, setAddedNotice] = React.useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [addedNotice, setAddedNotice] = useState(false);
+  const [activeImage, setActiveImage] = useState(product.imageUrl);
 
   const discountPercent = Math.round(
     ((product.price - product.yammaPrice) / product.price) * 100
   );
 
+  const isAffiliate = Boolean(product.affiliateUrl);
+  const showUnlockedPricing = Boolean(currentUser) || isAffiliate;
+
   const handleAdd = () => {
+    if (product.affiliateUrl) {
+      window.open(product.affiliateUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
     if (!currentUser) {
       onOpenAuth();
       return;
@@ -52,66 +58,96 @@ export const ProductDetailCard: React.FC<ProductDetailCardProps> = ({
     setTimeout(() => setAddedNotice(false), 2000);
   };
 
-
   return (
     <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl shadow-slate-200/50 text-slate-800 flex flex-col md:flex-row transition">
       {/* Product Image Section */}
-      <div className="relative md:w-2/5 bg-slate-100 p-8 flex items-center justify-center min-h-[240px]">
+      <div className="relative md:w-2/5 bg-slate-100 p-6 sm:p-8 flex flex-col items-center justify-center min-h-[260px] gap-4">
         <img
-          src={product.imageUrl}
+          src={activeImage}
           alt={product.name}
-          className="max-h-56 w-auto object-contain rounded-2xl shadow-inner"
+          referrerPolicy="no-referrer"
+          className="max-h-60 w-auto object-contain rounded-2xl shadow-inner bg-white p-2"
         />
 
+        {product.galleryImages && product.galleryImages.length > 1 && (
+          <div className="grid grid-cols-5 gap-1.5 w-full max-w-[260px]">
+            {product.galleryImages.slice(0, 10).map((imgUrl, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActiveImage(imgUrl)}
+                className={`aspect-square rounded-lg overflow-hidden border-2 transition cursor-pointer bg-white ${
+                  activeImage === imgUrl
+                    ? "border-orange-600"
+                    : "border-slate-200 opacity-75 hover:opacity-100"
+                }`}
+              >
+                <img
+                  src={imgUrl}
+                  alt={`${product.name} - foto ${idx + 1}`}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        )}
+
         {product.inPromotion && (
-          <span className="absolute top-4 left-4 bg-red-600 text-white font-extrabold text-xs px-3 py-1 rounded-full shadow flex items-center gap-1 uppercase tracking-wider">
+          <span
+            className={`absolute top-4 left-4 text-white font-extrabold text-xs px-3 py-1 rounded-full shadow flex items-center gap-1 uppercase tracking-wider ${
+              isAffiliate ? "bg-orange-600" : "bg-red-600"
+            }`}
+          >
             <Flame className="w-3.5 h-3.5 fill-current" />
             {product.promotionBadge || `${discountPercent}% OFF`}
           </span>
         )}
 
-        <span className="absolute bottom-4 left-4 bg-white/90 text-slate-500 font-mono text-[11px] px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs">
+        <span className="text-slate-500 font-mono text-[11px] bg-white/90 px-2.5 py-1 rounded-lg border border-slate-200">
           SKU: {product.barcode}
         </span>
       </div>
 
       {/* Product Info Section */}
-      <div className="p-8 md:w-3/5 flex flex-col justify-between gap-6">
+      <div className="p-6 sm:p-8 md:w-3/5 flex flex-col justify-between gap-6">
         <div>
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-full uppercase tracking-wider">
-              {product.brand} • {product.category.toUpperCase()}
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500 font-medium">
+            <span>
+              {product.brand} · {product.category.toUpperCase()}
             </span>
-            <span className="text-xs text-emerald-700 font-bold flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
+            <span className="text-emerald-700 font-bold flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {product.stockQuantity} em estoque
+              {product.stockQuantity} disponíveis
             </span>
           </div>
 
-          <h2 className="text-3xl font-bold text-slate-900 tracking-tight leading-tight">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight">
             {product.name}
           </h2>
 
           <p className="text-sm text-slate-500 mt-2 leading-relaxed">{product.description}</p>
 
-          {/* Corridor Location */}
+          {/* Corridor / Affiliate Location */}
           <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl">
-            <MapPin className="w-4 h-4 text-red-600" />
-            <span>Localização na loja: {product.aisle}</span>
+            <MapPin className="w-4 h-4 text-orange-600" />
+            <span>{isAffiliate ? product.aisle : `Localização na loja: ${product.aisle} (${selectedStore.name})`}</span>
           </div>
         </div>
 
         {/* Pricing Box */}
-        {currentUser ? (
+        {showUnlockedPricing ? (
           <div className="space-y-4">
             <div className="flex items-end gap-3 flex-wrap">
               <span className="text-2xl font-bold text-slate-400 pb-2">R$</span>
-              <span className="text-6xl sm:text-7xl font-black text-slate-900 tracking-tighter">
+              <span className="text-5xl sm:text-6xl font-black text-slate-900 tracking-tighter font-mono tabular-nums">
                 {product.yammaPrice.toFixed(2).replace(".", ",")}
               </span>
-              <div className="mb-2 bg-red-50 p-2.5 rounded-xl border border-red-100">
-                <p className="text-red-600 text-xs font-bold uppercase">Oferta Yammá</p>
-                <p className="text-slate-500 text-xs line-through decoration-slate-400 font-semibold">
+              <div className="mb-2 bg-orange-50 p-2.5 rounded-xl border border-orange-200">
+                <p className="text-orange-700 text-xs font-bold uppercase">
+                  {isAffiliate ? "Oferta Shopee" : "Oferta Yammá"}
+                </p>
+                <p className="text-slate-500 text-xs line-through decoration-slate-400 font-semibold font-mono tabular-nums">
                   R$ {product.price.toFixed(2).replace(".", ",")}
                 </p>
               </div>
@@ -119,13 +155,13 @@ export const ProductDetailCard: React.FC<ProductDetailCardProps> = ({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="p-3.5 bg-emerald-50 rounded-2xl border border-emerald-100">
-                <p className="text-emerald-700 text-xs font-bold uppercase mb-0.5">Economia no Clube</p>
-                <p className="text-base font-bold text-emerald-900">
-                  R$ {(product.price - product.yammaPrice).toFixed(2).replace(".", ",")}
+                <p className="text-emerald-700 text-xs font-bold uppercase mb-0.5">Economia Total</p>
+                <p className="text-base font-bold text-emerald-900 font-mono tabular-nums">
+                  R$ {(product.price - product.yammaPrice).toFixed(2).replace(".", ",")} ({discountPercent}% OFF)
                 </p>
               </div>
               <div className="p-3.5 bg-amber-50 rounded-2xl border border-amber-100">
-                <p className="text-amber-700 text-xs font-bold uppercase mb-0.5">Preço Unitário</p>
+                <p className="text-amber-700 text-xs font-bold uppercase mb-0.5">Condição</p>
                 <p className="text-base font-bold text-amber-900">{product.unitPriceRatio}</p>
               </div>
             </div>
@@ -148,54 +184,74 @@ export const ProductDetailCard: React.FC<ProductDetailCardProps> = ({
               className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-extrabold text-xs rounded-2xl transition shadow-lg shadow-emerald-200 flex items-center justify-center gap-2 mx-auto cursor-pointer"
             >
               <Sparkles className="w-4 h-4 text-emerald-200" />
-              <span>⭐ Fazer Cadastro de Membro & Liberar Preços</span>
+              <span>Fazer Cadastro de Membro & Liberar Preços</span>
             </button>
           </div>
         )}
 
-
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <div className="flex items-center bg-slate-100 rounded-2xl border border-slate-200 p-1">
-            <button
-              onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className="w-9 h-9 rounded-xl bg-white hover:bg-slate-200 text-slate-900 font-bold flex items-center justify-center shadow-xs"
-            >
-              -
-            </button>
-            <span className="w-10 text-center font-bold text-sm text-slate-900">
-              {quantity}
-            </span>
-            <button
-              onClick={() => setQuantity(quantity + 1)}
-              className="w-9 h-9 rounded-xl bg-white hover:bg-slate-200 text-slate-900 font-bold flex items-center justify-center shadow-xs"
-            >
-              +
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-            <button
-              onClick={handleAdd}
-              className={`w-full py-3 px-5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg ${
-                addedNotice
-                  ? "bg-emerald-600 text-white"
-                  : "bg-red-600 hover:bg-red-700 text-white shadow-red-200"
-              }`}
+        {product.affiliateUrl ? (
+          <div className="space-y-3 pt-2 border-t border-slate-100">
+            <a
+              href={product.affiliateUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3.5 px-5 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition shadow-lg bg-orange-600 hover:bg-orange-500 text-white cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4" />
-              {addedNotice ? "Adicionado ao Carrinho!" : "Adicionar ao Carrinho"}
-            </button>
-
-            <button
-              onClick={() => onReportPrice(product)}
-              className="p-3 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-red-600 rounded-xl border border-slate-200 transition"
-              title="Notificar divergência de preço na prateleira"
-            >
-              <AlertTriangle className="w-4 h-4" />
-            </button>
+              <span>COMPRAR NA SHOPEE AGORA</span>
+              <ExternalLink className="w-4 h-4" />
+            </a>
+            {product.affiliateNote && (
+              <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{product.affiliateNote}</span>
+              </p>
+            )}
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div className="flex items-center bg-slate-100 rounded-2xl border border-slate-200 p-1">
+              <button
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                className="w-9 h-9 rounded-xl bg-white hover:bg-slate-200 text-slate-900 font-bold flex items-center justify-center shadow-xs"
+              >
+                -
+              </button>
+              <span className="w-10 text-center font-bold text-sm text-slate-900">
+                {quantity}
+              </span>
+              <button
+                onClick={() => setQuantity(quantity + 1)}
+                className="w-9 h-9 rounded-xl bg-white hover:bg-slate-200 text-slate-900 font-bold flex items-center justify-center shadow-xs"
+              >
+                +
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+              <button
+                onClick={handleAdd}
+                className={`w-full py-3 px-5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg ${
+                  addedNotice
+                    ? "bg-emerald-600 text-white"
+                    : "bg-red-600 hover:bg-red-700 text-white shadow-red-200"
+                }`}
+              >
+                <ShoppingBag className="w-4 h-4" />
+                {addedNotice ? "Adicionado ao Carrinho!" : "Adicionar ao Carrinho"}
+              </button>
+
+              <button
+                onClick={() => onReportPrice(product)}
+                className="p-3 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-red-600 rounded-xl border border-slate-200 transition"
+                title="Notificar divergência de preço na prateleira"
+              >
+                <AlertTriangle className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

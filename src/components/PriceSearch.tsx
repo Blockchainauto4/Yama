@@ -20,11 +20,11 @@ import {
   Lock,
   UserCheck,
   Truck,
+  ExternalLink,
 } from "lucide-react";
 import { ProductDetailCard } from "./ProductDetailCard";
 import { JobSlotsSlider } from "./JobSlotsSlider";
-import { PromoAnnualShoppingBanner } from "./PromoAnnualShoppingBanner";
-import { FeaturedProofSlideSection } from "./FeaturedProofSlideSection";
+import { AffiliateProductShowcase } from "./AffiliateProductShowcase";
 
 interface PriceSearchProps {
   products: Product[];
@@ -114,11 +114,8 @@ export const PriceSearch: React.FC<PriceSearchProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Slide de Comprovantes no Início do Projeto: Resultados Reais Hub Renda Extra */}
-      <FeaturedProofSlideSection onOpenPopup={onOpenVideoPopup} />
-
-      {/* Destaque Hub: Trabalhe em casa R$ 30/hora ganhando com vídeos (100% sem custo) */}
-      <PromoAnnualShoppingBanner onOpenAuth={onOpenAuth} />
+      {/* Showcase Oficial do Produto Afiliado Shopee (Power Bank Solar 10 fotos) */}
+      <AffiliateProductShowcase onOpenPopup={onOpenVideoPopup} />
 
       {/* Slides with Available Slots (JobSlotsSlider) */}
       {vacancies && vacancies.length > 0 && (
@@ -184,6 +181,7 @@ export const PriceSearch: React.FC<PriceSearchProps> = ({
               <Tag className="w-3 h-3" /> Testar:
             </span>
             {[
+              { label: "🔋 Power Bank Solar", code: "7899887709610" },
               { label: "☕ Café Pilão 500g", code: "7896006710116" },
               { label: "🥖 Pão Francês kg", code: "7896006750099" },
               { label: "🥛 Leite Itambé 1L", code: "7891025100010" },
@@ -361,38 +359,47 @@ export const PriceSearch: React.FC<PriceSearchProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredProducts.map((p) => (
+              {filteredProducts.map((p) => {
+                const isAffiliate = Boolean(p.affiliateUrl);
+                const showPrice = Boolean(currentUser) || isAffiliate;
+
+                return (
                   <div
                     key={p.id}
                     onClick={() => {
-                      if (!currentUser) {
+                      if (!showPrice) {
                         onOpenAuth();
                       } else {
                         setSelectedProduct(p);
                       }
                     }}
-                    className="bg-white border border-slate-200 hover:border-blue-400 rounded-3xl p-5 transition-all duration-200 shadow-sm hover:shadow-xl hover:-translate-y-1 cursor-pointer group flex flex-col justify-between"
+                    className={`bg-white border rounded-3xl p-5 transition-all duration-200 shadow-sm hover:shadow-xl hover:-translate-y-1 cursor-pointer group flex flex-col justify-between ${
+                      isAffiliate
+                        ? "border-orange-300 hover:border-orange-500 ring-1 ring-orange-100"
+                        : "border-slate-200 hover:border-blue-400"
+                    }`}
                   >
                     <div>
-                      {/* Badge header */}
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="text-[10px] font-extrabold text-blue-700 uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+                      {/* Brand & Promotion Metadata */}
+                      <div className="flex items-center justify-between gap-2 mb-3 text-[11px]">
+                        <span className={`font-bold uppercase tracking-wider ${isAffiliate ? "text-orange-700" : "text-blue-700"}`}>
                           {p.brand}
                         </span>
                         {p.inPromotion && (
-                          <span className="text-[10px] font-extrabold bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full flex items-center gap-1 border border-orange-200">
+                          <span className={`font-extrabold flex items-center gap-1 ${isAffiliate ? "text-orange-600" : "text-orange-700"}`}>
                             <Flame className="w-3 h-3 fill-current" />
-                            OFERTA
+                            {p.promotionBadge || "OFERTA"}
                           </span>
                         )}
                       </div>
 
                       {/* Image & Title */}
                       <div className="flex flex-col gap-3 mb-4">
-                        <div className="flex items-center justify-center bg-slate-50 rounded-2xl p-4 border border-slate-100 group-hover:bg-blue-50 transition-colors">
+                        <div className="flex items-center justify-center bg-slate-50 rounded-2xl p-4 border border-slate-100 group-hover:bg-blue-50/40 transition-colors">
                           <img
                             src={p.imageUrl}
                             alt={p.name}
+                            referrerPolicy="no-referrer"
                             className="w-24 h-24 object-contain group-hover:scale-105 transition-transform"
                           />
                         </div>
@@ -411,13 +418,13 @@ export const PriceSearch: React.FC<PriceSearchProps> = ({
                     </div>
 
                     {/* Pricing footer or Login Lock */}
-                    <div className="pt-4 border-t border-slate-100 flex items-end justify-between">
-                      {currentUser ? (
+                    <div className="pt-4 border-t border-slate-100 flex items-end justify-between gap-2">
+                      {showPrice ? (
                         <div>
-                          <div className="text-[11px] text-slate-400 line-through">
+                          <div className="text-[11px] text-slate-400 line-through font-mono tabular-nums">
                             R$ {p.price.toFixed(2).replace(".", ",")}
                           </div>
-                          <div className="text-xl font-black text-slate-900 tracking-tighter">
+                          <div className="text-xl font-black text-slate-900 tracking-tighter font-mono tabular-nums">
                             R$ {p.yammaPrice.toFixed(2).replace(".", ",")}
                           </div>
                         </div>
@@ -434,21 +441,36 @@ export const PriceSearch: React.FC<PriceSearchProps> = ({
                         </button>
                       )}
 
-                      {currentUser && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onAddToCart(p, 1);
-                          }}
-                          className="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition shadow-md shadow-blue-200 flex items-center justify-center active:scale-95"
-                          title="Adicionar ao carrinho"
+                      {isAffiliate && p.affiliateUrl ? (
+                        <a
+                          href={p.affiliateUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="px-3.5 py-2.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl transition shadow-md flex items-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0"
+                          title="Comprar na Shopee"
                         >
-                          <ShoppingBag className="w-4 h-4" />
-                        </button>
+                          <span>Shopee</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ) : (
+                        currentUser && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onAddToCart(p, 1);
+                            }}
+                            className="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition shadow-md shadow-blue-200 flex items-center justify-center active:scale-95"
+                            title="Adicionar ao carrinho"
+                          >
+                            <ShoppingBag className="w-4 h-4" />
+                          </button>
+                        )
                       )}
                     </div>
                   </div>
-              ))}
+                );
+              })}
 
             </div>
           )}

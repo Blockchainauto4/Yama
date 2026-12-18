@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { X, Shield, Lock, CheckCircle2, Cookie, ExternalLink, ArrowRight } from "lucide-react";
-import { HUB_PROGRAM_URL } from "../data/proofSlides";
+import { SHOPEE_AFFILIATE_URL } from "../data/affiliateProduct";
 
 interface CookiePolicyModalProps {
   isOpen: boolean;
@@ -95,7 +95,7 @@ export const CookiePolicyModal: React.FC<CookiePolicyModalProps> = ({
             <p className="text-xs">
               O <strong>Yama Supermercado</strong> preza pela sua privacidade e controle sobre seus dados.
               Nosso sistema utiliza identificadores locais seguros para armazenar seu carrinho, lojas favoritas,
-              e viabilizar o <strong>redirecionamento automático</strong> para o aplicativo de renda extra oficial parceiro.
+              e viabilizar o <strong>redirecionamento transparente</strong> para o produto oficial parceiro na Shopee.
             </p>
           </div>
 
@@ -138,7 +138,7 @@ export const CookiePolicyModal: React.FC<CookiePolicyModalProps> = ({
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Permite o redirecionamento automático e transparente para a plataforma oficial do aplicativo <strong>Hub Renda Extra</strong> ({HUB_PROGRAM_URL}) sem atritos ou barreiras.
+                    Permite o redirecionamento automático e transparente para a oferta oficial do produto parceiro na <strong>Shopee</strong> ({SHOPEE_AFFILIATE_URL}) sem atritos ou barreiras.
                   </p>
                 </div>
                 <input
@@ -183,12 +183,12 @@ export const CookiePolicyModal: React.FC<CookiePolicyModalProps> = ({
         {/* Footer actions */}
         <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <a
-            href={HUB_PROGRAM_URL}
+            href={SHOPEE_AFFILIATE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
+            className="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1"
           >
-            <span>Ver Termos do Parceiro Hub</span>
+            <span>Acessar Oferta Oficial na Shopee</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
 

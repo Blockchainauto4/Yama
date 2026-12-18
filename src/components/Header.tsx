@@ -138,26 +138,25 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setMode("radar_vagas")}
-                className="flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-[11px] px-2.5 py-1.5 rounded-lg transition shadow-xs cursor-pointer animate-pulse"
+                className="flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white font-black text-[11px] px-2.5 py-1.5 rounded-lg transition shadow-xs cursor-pointer whitespace-nowrap"
               >
-                <span className="w-2 h-2 rounded-full bg-white inline-block animate-ping" />
-                <span>🚨 Radar de Vagas</span>
+                <span>Radar de Vagas</span>
               </button>
               <a
-                href="https://ai.hub.xyz/r/8G5GNCTF"
+                href="https://s.shopee.com.br/2Vu9aySfLu"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] px-3 py-1.5 rounded-lg transition shadow-xs cursor-pointer border border-emerald-400"
+                className="flex items-center gap-1.5 bg-orange-600 hover:bg-orange-500 text-white font-black text-[11px] px-3 py-1.5 rounded-lg transition shadow-xs cursor-pointer whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>📲 Baixar App</span>
+                <Zap className="w-3.5 h-3.5" />
+                <span>Power Bank Solar Shopee</span>
               </a>
               <button
                 onClick={onOpenAuth}
-                className="flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-700 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-[11px] px-3 py-1.5 rounded-lg transition shadow-xs cursor-pointer border border-teal-300"
+                className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] px-3 py-1.5 rounded-lg transition shadow-xs cursor-pointer whitespace-nowrap"
               >
                 <Briefcase className="w-3.5 h-3.5" />
-                <span>💼 R$ 30/h Trabalhe em Casa (Hub)</span>
+                <span>Clube 50% OFF</span>
               </button>
             </div>
           )}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { ActiveDeliveryOrder, DeliveryStatusStep, DelivererProfile } from "../types";
+import { AffiliateInlineBanner } from "./AffiliateProductShowcase";
 import {
   Bike,
   Zap,
@@ -650,6 +651,8 @@ export const DeliveryTrackerView: React.FC<DeliveryTrackerViewProps> = ({
           <p className="text-slate-600 font-bold">Nenhum pedido de entrega ativo no momento.</p>
         </div>
       )}
+
+      <AffiliateInlineBanner context="tracker" />
     </div>
   );
 };

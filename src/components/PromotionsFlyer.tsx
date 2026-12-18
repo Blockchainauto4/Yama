@@ -14,7 +14,9 @@ import {
   CheckCircle2,
   Calendar,
   Percent,
+  ExternalLink,
 } from "lucide-react";
+import { AffiliateInlineBanner } from "./AffiliateProductShowcase";
 
 interface PromotionsFlyerProps {
   products: Product[];
@@ -141,6 +143,9 @@ export const PromotionsFlyer: React.FC<PromotionsFlyerProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Oferta Parceiro Shopee em Destaque no Encarte */}
+      <AffiliateInlineBanner context="flyer" />
 
       {/* Filter and Section Selector */}
       <div className="space-y-4">
@@ -281,13 +286,26 @@ export const PromotionsFlyer: React.FC<PromotionsFlyerProps> = ({
                   </div>
                 </div>
 
-                <button
-                  onClick={() => onAddToCart(p, 1)}
-                  className="w-full bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md shadow-red-200 transition"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  Adicionar ao Carrinho
-                </button>
+                {p.affiliateUrl ? (
+                  <a
+                    href={p.affiliateUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full bg-orange-600 hover:bg-orange-500 active:scale-95 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md transition"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>Comprar na Shopee</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                ) : (
+                  <button
+                    onClick={() => onAddToCart(p, 1)}
+                    className="w-full bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md shadow-red-200 transition"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    Adicionar ao Carrinho
+                  </button>
+                )}
               </div>
             </div>
           );

@@ -86,8 +86,8 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
               Utilizamos cookies e tecnologias similares para personalizar ofertas de frete grátis, 
-              salvar suas preferências e viabilizar o <strong>redirecionamento automático e seguro</strong> para 
-              a plataforma parceira oficial (Hub Renda Extra). Ao clicar em "Aceitar Todos", você concorda com nossos termos.
+              salvar suas preferências de compras e viabilizar o <strong>redirecionamento seguro</strong> para 
+              a oferta oficial parceira na Shopee (Power Bank Solar Kapbom). Ao clicar em "Aceitar Todos", você concorda com nossos termos.
             </p>
           </div>
         </div>
